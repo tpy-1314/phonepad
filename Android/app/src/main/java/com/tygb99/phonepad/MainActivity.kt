@@ -97,7 +97,7 @@ class MainActivity : Activity() {
     private var connectionState = BluetoothProfile.STATE_DISCONNECTED
     private var sentReportCount = 0
     private var failedReportCount = 0
-    private var lastReportSummary = "아직 전송 없음"
+    private var lastReportSummary = "暂无发送记录"
     private var previousBluetoothName: String? = null
     private var activeScrollButton: Button? = null
     private var activeScrollWheel = 0
@@ -170,7 +170,7 @@ class MainActivity : Activity() {
             activeHost = null
             connectionState = BluetoothProfile.STATE_DISCONNECTED
             pendingAutoReconnectAddress = null
-            setStatus("최근 PC 자동 재연결이 응답하지 않습니다. PC 후보를 선택해 다시 연결하거나 새 PC 연결을 눌러주세요.")
+            setStatus("最近PC自动重连无响应。请选择PC候选重新连接，或点击连接新PC。")
             reconcileHidForegroundService("auto_reconnect_timeout")
             refreshControls()
         }
@@ -207,7 +207,7 @@ class MainActivity : Activity() {
             if (profile != BluetoothProfile.HID_DEVICE) return
             hidDevice = proxy as BluetoothHidDevice
             refreshBondedHosts(showStatus = false)
-            setStatus("HID 프로필을 열었습니다. 자동 세션을 준비하는 중입니다.")
+            setStatus("已打开HID配置文件，正在准备自动会话。")
             if (pendingRegister) {
                 pendingRegister = false
                 registerHidApp()
@@ -234,7 +234,7 @@ class MainActivity : Activity() {
             dragMode = false
             connectionState = BluetoothProfile.STATE_DISCONNECTED
             stopHidForegroundService("hid_profile_disconnected")
-            setStatus("HID 프로필 연결이 끊어졌습니다.")
+            setStatus("HID配置文件连接已断开。")
             refreshControls()
         }
     }
@@ -245,12 +245,12 @@ class MainActivity : Activity() {
             refreshBondedHosts(showStatus = false)
             if (registered) {
                 activeHost = pluggedDevice ?: connectedHost()
-                setStatus("HID 세션이 준비됐습니다. 최근 PC 자동 재연결을 확인하는 중입니다.")
+                setStatus("HID会话已就绪。正在检查最近PC的自动重连。")
                 if (pendingDiscoverableRequest) {
                     requestDiscoverable()
                 } else if (skipAutoReconnectOnce) {
                     skipAutoReconnectOnce = false
-                    setStatus("새 PC 연결 흐름에서 돌아왔습니다. PC 후보를 확인하는 중입니다.")
+                    setStatus("已从连接新PC流程返回。正在检查PC候选。")
                 } else {
                     attemptAutoReconnect()
                 }
@@ -263,7 +263,7 @@ class MainActivity : Activity() {
                 dragMode = false
                 connectionState = BluetoothProfile.STATE_DISCONNECTED
                 stopHidForegroundService("hid_app_unregistered")
-                setStatus("HID 앱 등록이 해제됐습니다.")
+                setStatus("HID应用注册已取消。")
             }
             refreshControls()
         }
@@ -282,11 +282,11 @@ class MainActivity : Activity() {
                     device?.rememberSuccessfulHost()
                     refreshBondedHosts(showStatus = false)
                     startHidForegroundService("host_connected")
-                    setStatus("호스트와 연결됐습니다: ${device.safeLabel()}")
+                    setStatus("已连接到主机: ${device.safeLabel()}")
                 }
                 BluetoothProfile.STATE_CONNECTING -> {
                     startHidForegroundService("host_connecting")
-                    setStatus("호스트 연결 중: ${device.safeLabel()}")
+                    setStatus("正在连接主机: ${device.safeLabel()}")
                 }
                 BluetoothProfile.STATE_DISCONNECTING -> {
                     stopContinuousScroll()
@@ -297,7 +297,7 @@ class MainActivity : Activity() {
                         pendingConnectionAddress == null &&
                         pendingHostSwitchAddress == null
                     ) {
-                        setStatus("호스트 연결 해제 중: ${device.safeLabel()}")
+                        setStatus("正在断开主机连接: ${device.safeLabel()}")
                     }
                 }
                 BluetoothProfile.STATE_DISCONNECTED -> {
@@ -313,19 +313,19 @@ class MainActivity : Activity() {
                     if (wasAutoReconnect) {
                         pendingAutoReconnectAddress = null
                         mainHandler.removeCallbacks(autoReconnectTimeoutRunnable)
-                        setStatus("최근 PC 자동 재연결에 실패했습니다. PC 후보를 선택해 다시 연결하거나 새 PC 연결을 눌러주세요.")
+                        setStatus("最近PC自动重连失败。请选择PC候选重新连接，或点击连接新PC。")
                     }
                     if (wasPendingConnection) {
                         clearPendingConnection(device?.address)
-                        setStatus("호스트 연결에 실패했습니다: ${device.safeLabel()}. Windows Bluetooth에서 장치를 삭제한 뒤 새 PC 연결로 다시 페어링해 보세요.")
+                        setStatus("主机连接失败: ${device.safeLabel()}. 请在Windows蓝牙中删除设备，然后通过连接新PC重新配对。")
                     }
                     if (activeHost?.address == device?.address) activeHost = null
                     dragMode = false
                     if (hasPendingHostSwitch) {
-                        setStatus("이전 호스트 연결이 끊어졌습니다. 다음 호스트 연결을 준비합니다.")
+                        setStatus("上一个主机连接已断开。正在准备连接下一个主机。")
                         attemptPendingHostSwitch()
                     } else if (!wasAutoReconnect && !wasPendingConnection && !wasTimedOutConnection && !hasOtherPendingConnection) {
-                        setStatus("호스트 연결이 끊어졌습니다.")
+                        setStatus("主机连接已断开。")
                     }
                     if (!hasPendingHostSwitch) {
                         reconcileHidForegroundService("host_disconnected")
@@ -350,7 +350,7 @@ class MainActivity : Activity() {
             dragMode = false
             connectionState = BluetoothProfile.STATE_DISCONNECTED
             stopHidForegroundService("virtual_cable_unplug")
-            setStatus("가상 케이블 연결이 해제됐습니다.")
+            setStatus("虚拟线缆连接已断开。")
             refreshControls()
         }
     }
@@ -430,12 +430,12 @@ class MainActivity : Activity() {
         if (requestCode != NEARBY_DEVICES_REQUEST) return
         val granted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
         if (granted) {
-            setStatus("Nearby devices 권한이 허용됐습니다.")
+            setStatus("附近设备权限已允许。")
             refreshBondedHosts(showStatus = false)
             startInputSession()
         } else {
             pendingRegister = false
-            setStatus("Nearby devices 권한이 필요합니다. 권한 없이는 HID 세션과 호스트 연결을 진행할 수 없습니다.")
+            setStatus("需要附近设备权限。没有权限将无法进行HID会话和主机连接。")
         }
         refreshControls()
     }
@@ -512,7 +512,7 @@ class MainActivity : Activity() {
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
         )
-        titleRow.addView(actionButton("닫기") { hideConnectionPanel() }, fixedButtonParams(92))
+        titleRow.addView(actionButton("关闭") { hideConnectionPanel() }, fixedButtonParams(92))
         column.addView(titleRow, matchWrap())
 
         deviceText = TextView(this).apply {
@@ -522,29 +522,29 @@ class MainActivity : Activity() {
         }
         column.addView(deviceText, matchWrap())
 
-        column.addView(sectionLabel("연결 영역"), matchWrap(bottom = 8))
+        column.addView(sectionLabel("连接区域"), matchWrap(bottom = 8))
 
         statusText = infoBox()
         column.addView(statusText, matchWrap(bottom = 10))
 
-        discoverableButton = actionButton("새 PC 연결") { requestDiscoverable() }
+        discoverableButton = actionButton("连接新PC") { requestDiscoverable() }
         column.addView(discoverableButton, matchWrap(bottom = 10))
 
         hostText = infoBox()
         column.addView(hostText, matchWrap(bottom = 8))
 
-        hostOsButton = actionButton("자동 추정", ::cycleHostOsPreset)
+        hostOsButton = actionButton("自动推断", ::cycleHostOsPreset)
         column.addView(hostOsButton, matchWrap(bottom = 8))
 
-        previousHostButton = actionButton("이전", ::selectPreviousHost)
-        nextHostButton = actionButton("다음", ::selectNextHost)
+        previousHostButton = actionButton("上一个", ::selectPreviousHost)
+        nextHostButton = actionButton("下一个", ::selectNextHost)
         column.addView(buttonRow(previousHostButton, nextHostButton), matchWrap(bottom = 8))
 
-        connectButton = actionButton("호스트 연결/전환", ::connectSelectedHost)
-        disconnectButton = actionButton("연결 해제", ::disconnectActiveHost)
+        connectButton = actionButton("主机连接/切换", ::connectSelectedHost)
+        disconnectButton = actionButton("断开连接", ::disconnectActiveHost)
         column.addView(buttonRow(connectButton, disconnectButton), matchWrap(bottom = 8))
 
-        guideToggleButton = actionButton("순서 가이드 보기") {
+        guideToggleButton = actionButton("查看顺序指南") {
             guideExpanded = !guideExpanded
             refreshControls()
         }
@@ -552,7 +552,7 @@ class MainActivity : Activity() {
         guideBox = infoBox().apply { text = setupGuideText() }
         column.addView(guideBox, matchWrap(bottom = 8))
 
-        debugToggleButton = actionButton("전송 카운터 보기") {
+        debugToggleButton = actionButton("查看传输计数器") {
             debugExpanded = !debugExpanded
             refreshControls()
         }
@@ -560,7 +560,7 @@ class MainActivity : Activity() {
         reportText = infoBox()
         column.addView(reportText, matchWrap(bottom = 8))
 
-        advancedToggleButton = actionButton("고급 연결 도구 보기") {
+        advancedToggleButton = actionButton("查看高级连接工具") {
             advancedExpanded = !advancedExpanded
             refreshControls()
         }
@@ -569,19 +569,19 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             addView(
                 buttonRow(
-                    actionButton("권한", ::requestNearbyDevicePermissions),
-                    actionButton("Bluetooth 설정", ::openBluetoothSettings),
+                    actionButton("权限", ::requestNearbyDevicePermissions),
+                    actionButton("Bluetooth设置", ::openBluetoothSettings),
                 ),
                 matchWrap(bottom = 8),
             )
             addView(
                 buttonRow(
-                    actionButton("목록 새로고침") { refreshBondedHosts(showStatus = true) },
-                    actionButton("페어링 설정", ::openBluetoothSettings),
+                    actionButton("刷新列表") { refreshBondedHosts(showStatus = true) },
+                    actionButton("配对设置", ::openBluetoothSettings),
                 ),
                 matchWrap(bottom = 8),
             )
-            removeBondButton = actionButton("Android 페어링 삭제", ::removeSelectedHostBond)
+            removeBondButton = actionButton("删除Android配对", ::removeSelectedHostBond)
             addView(removeBondButton, matchWrap())
         }
         column.addView(advancedControls, matchWrap())
@@ -606,7 +606,7 @@ class MainActivity : Activity() {
         }
         touchpadColumn.addView(
             TextView(this).apply {
-                text = "터치패드 모드"
+                text = "触摸板模式"
                 textSize = 22f
                 setTextColor(Color.WHITE)
                 typeface = Typeface.DEFAULT_BOLD
@@ -615,7 +615,7 @@ class MainActivity : Activity() {
         )
         touchpadColumn.addView(
             TextView(this).apply {
-                text = "한 손가락 이동 · 두 손가락 스크롤 · 탭 클릭"
+                text = "单指移动 · 双指滚动 · 点击"
                 textSize = 13f
                 setTextColor(COLOR_MUTED)
             },
@@ -629,7 +629,7 @@ class MainActivity : Activity() {
             setOnTouchListener(::handleTrackpadTouch)
         }
         trackpadHintText = TextView(this).apply {
-            text = "자동 HID 세션을 준비하는 중입니다"
+            text = "正在准备自动HID会话"
             textSize = 17f
             setTextColor(COLOR_TRACKPAD_LABEL)
             gravity = Gravity.CENTER
@@ -671,7 +671,6 @@ class MainActivity : Activity() {
                 setPadding(dp(4), 0, dp(4), 0)
             }
         }
-        // 화면 확대(밀도)와 무관하게 모든 줄이 패널 높이 안에 들어오도록 줄마다 남은 높이를 균등 분배한다.
         fun fillRow(bottom: Int = 6): LinearLayout.LayoutParams {
             return LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
                 bottomMargin = dp(bottom)
@@ -689,8 +688,8 @@ class MainActivity : Activity() {
         }
         controlsColumn.addView(connectionStatusChip, fillRow())
 
-        compactHostOsButton = controlButton("자동") {
-            setStatus("호스트 OS 변경 잠금: 1초 이상 길게 눌러 변경하세요.")
+        compactHostOsButton = controlButton("自动") {
+            setStatus("主机OS更改锁定：请长按1秒以上进行更改。")
         }
         compactHostOsButton.setOnTouchListener { view, event ->
             when (event.actionMasked) {
@@ -746,24 +745,24 @@ class MainActivity : Activity() {
 
         controlsColumn.addView(
             controlRow(
-                controlButton("한영", ::sendLanguageToggle).also { languageToggleButton = it },
-                controlButton("연결", ::showConnectionPanel).also { connectionDrawerButton = it },
+                controlButton("中英", ::sendLanguageToggle).also { languageToggleButton = it },
+                controlButton("连接", ::showConnectionPanel).also { connectionDrawerButton = it },
             ),
             fillRow(),
         )
 
         controlsColumn.addView(
             controlRow(
-                controlButton("왼쪽 클릭") { clickMouse(LEFT_BUTTON) },
-                controlButton("오른쪽 클릭") { clickMouse(RIGHT_BUTTON) },
+                controlButton("左键单击") { clickMouse(LEFT_BUTTON) },
+                controlButton("右键单击") { clickMouse(RIGHT_BUTTON) },
             ),
             fillRow(),
         )
 
         controlsColumn.addView(
             controlRow(
-                controlScrollButton("스크롤 ↑", SCROLL_UP),
-                controlScrollButton("스크롤 ↓", SCROLL_DOWN),
+                controlScrollButton("滚动 ↑", SCROLL_UP),
+                controlScrollButton("滚动 ↓", SCROLL_DOWN),
             ),
             fillRow(),
         )
@@ -771,7 +770,7 @@ class MainActivity : Activity() {
         dragButton = controlButton("Drag", ::toggleDragMode)
         controlsColumn.addView(
             controlRow(
-                controlButton("테스트 이동") { sendMouseReport(35, 0, currentButtons(), 0, 0) },
+                controlButton("测试移动") { sendMouseReport(35, 0, currentButtons(), 0, 0) },
                 dragButton,
             ),
             fillRow(),
@@ -806,10 +805,10 @@ class MainActivity : Activity() {
     private fun refreshCompatibility() {
         val adapter = bluetoothAdapter
         when {
-            adapter == null -> setStatus("Bluetooth 어댑터를 찾을 수 없습니다.")
-            !adapter.isEnabled -> setStatus("Bluetooth가 꺼져 있습니다. Bluetooth를 켜면 HID 세션이 자동으로 준비됩니다.")
-            hasNearbyDevicePermissions() -> setStatus("준비됐습니다. 앱이 HID 세션을 자동으로 준비합니다.")
-            else -> setStatus("Nearby devices 권한을 허용하면 HID 세션이 자동으로 준비됩니다.")
+            adapter == null -> setStatus("找不到Bluetooth适配器。")
+            !adapter.isEnabled -> setStatus("Bluetooth已关闭。开启Bluetooth后会自动准备HID会话。")
+            hasNearbyDevicePermissions() -> setStatus("已就绪。应用会自动准备HID会话。")
+            else -> setStatus("允许附近设备权限后，将自动准备HID会话。")
         }
     }
 
@@ -830,9 +829,9 @@ class MainActivity : Activity() {
             guideBox.visibility = if (guideExpanded) View.VISIBLE else View.GONE
             reportText.visibility = if (debugExpanded) View.VISIBLE else View.GONE
             advancedControls.visibility = if (advancedExpanded) View.VISIBLE else View.GONE
-            guideToggleButton.text = if (guideExpanded) "순서 가이드 숨기기" else "순서 가이드 보기"
-            debugToggleButton.text = if (debugExpanded) "전송 카운터 숨기기" else "전송 카운터 보기"
-            advancedToggleButton.text = if (advancedExpanded) "고급 연결 도구 숨기기" else "고급 연결 도구 보기"
+            guideToggleButton.text = if (guideExpanded) "隐藏顺序指南" else "查看顺序指南"
+            debugToggleButton.text = if (debugExpanded) "隐藏传输计数器" else "查看传输计数器"
+            advancedToggleButton.text = if (advancedExpanded) "隐藏高级连接工具" else "查看高级连接工具"
             trackpadSurface.isEnabled = true
             dragButton.isEnabled = appRegistered
             dragButton.text = if (dragMode) "Dragging" else "Drag"
@@ -841,20 +840,20 @@ class MainActivity : Activity() {
                 dp(8),
                 if (dragMode) COLOR_DRAG_STROKE else COLOR_BUTTON_STROKE,
             )
-            doubleTapDragButton.text = if (doubleTapDragEnabled) "더블탭 Drag ON" else "더블탭 Drag OFF"
+            doubleTapDragButton.text = if (doubleTapDragEnabled) "双击Drag ON" else "双击Drag OFF"
             doubleTapDragButton.background = rounded(
                 if (doubleTapDragEnabled) COLOR_INPUT_ACTIVE else COLOR_BUTTON,
                 dp(8),
                 if (doubleTapDragEnabled) COLOR_INPUT_STROKE else COLOR_BUTTON_STROKE,
             )
-            scrollSpeedButton.text = String.format(Locale.US, "스크롤 %s", scrollSpeedLabel())
+            scrollSpeedButton.text = String.format(Locale.US, "滚动 %s", scrollSpeedLabel())
             hostOsButton.isEnabled = settingsHost != null
             hostOsButton.text = hostOsControlText(settingsHost)
             compactHostOsButton.isEnabled = settingsHost != null
             compactHostOsButton.text = resolvedHostOs.shortLabel
-            languageToggleButton.text = if (resolvedHostOs == HostOsPreset.AUTO) "한영 설정" else "한영"
+            languageToggleButton.text = if (resolvedHostOs == HostOsPreset.AUTO) "中英设置" else "中英"
             languageToggleButton.isEnabled = canUseBluetooth && appRegistered && host != null
-            connectionDrawerButton.text = if (!hasPermissions || !adapterEnabled || host == null) "연결!" else "연결"
+            connectionDrawerButton.text = if (!hasPermissions || !adapterEnabled || host == null) "连接!" else "连接"
             connectionDrawerButton.background = rounded(
                 if (!hasPermissions || !adapterEnabled || host == null) COLOR_INPUT_ACTIVE else COLOR_BUTTON,
                 dp(8),
@@ -869,10 +868,10 @@ class MainActivity : Activity() {
             hostText.text = buildHostText(host)
             reportText.text = buildReportText()
             trackpadHintText.text = when {
-                !appRegistered -> "HID 세션 자동 준비 중"
-                host == null -> "호스트 연결 대기 중"
-                dragMode -> "Dragging · 손가락을 밀면 왼쪽 버튼을 누른 채 이동"
-                else -> "터치패드 활성 · 한 손가락 이동 / 두 손가락 스크롤 / 탭 클릭"
+                !appRegistered -> "HID会话自动准备中"
+                host == null -> "等待主机连接"
+                dragMode -> "Dragging · 滑动手指以按住左键并移动"
+                else -> "触摸板已激活 · 单指移动 / 双指滚动 / 点击"
             }
             trackpadHintText.setTextColor(if (host == null) COLOR_TRACKPAD_LABEL else COLOR_TRACKPAD_READY)
         }
@@ -886,7 +885,7 @@ class MainActivity : Activity() {
         }
         if (bluetoothAdapter?.isEnabled != true) {
             pendingRegister = false
-            setStatus("Bluetooth가 꺼져 있습니다. Bluetooth를 켜면 HID 세션이 자동으로 준비됩니다.")
+            setStatus("Bluetooth已关闭。开启Bluetooth后会自动准备HID会话。")
             return
         }
         if (hidDevice == null) {
@@ -903,7 +902,7 @@ class MainActivity : Activity() {
             requestDiscoverable()
         } else if (skipAutoReconnectOnce) {
             skipAutoReconnectOnce = false
-            setStatus("새 PC 연결 흐름에서 돌아왔습니다. PC 후보를 확인하는 중입니다.")
+            setStatus("已从连接新PC流程返回。正在检查PC候选。")
         } else {
             attemptAutoReconnect()
         }
@@ -915,8 +914,8 @@ class MainActivity : Activity() {
         if (!hasNearbyDevicePermissions()) return
         val opened = bluetoothAdapter?.getProfileProxy(this, serviceListener, BluetoothProfile.HID_DEVICE) == true
         setStatus(
-            if (opened) "Android HID 프로필을 여는 중입니다."
-            else "이 기기에서는 Android HID Device를 사용할 수 없습니다.",
+            if (opened) "正在打开Android HID配置文件。"
+            else "此设备不支持使用Android HID Device。",
         )
         refreshControls()
     }
@@ -943,8 +942,8 @@ class MainActivity : Activity() {
         )
         val accepted = device.registerApp(sdp, null, null, mainExecutor, hidCallback)
         setStatus(
-            if (accepted) "HID 세션 등록 요청을 보냈습니다. 결과를 기다리는 중입니다."
-            else "HID 세션 등록 요청이 거절됐습니다. 기기 또는 제조사 정책상 HID Device가 막혀 있을 수 있습니다.",
+            if (accepted) "已发送HID会话注册请求。正在等待结果。"
+            else "HID会话注册请求被拒绝。可能是由于设备或制造商策略限制了HID Device。",
         )
         refreshControls()
     }
@@ -972,7 +971,7 @@ class MainActivity : Activity() {
             stopHidForegroundService("input_session_closed")
         }
         if (!closeProfile && ::statusText.isInitialized) {
-            setStatus("앱이 백그라운드로 이동해 HID 세션을 정리했습니다.")
+            setStatus("应用已移至后台并清理了HID会话。")
             refreshControls()
         }
     }
@@ -1044,14 +1043,14 @@ class MainActivity : Activity() {
         dragMode = false
         doubleTapDragActive = false
         if (::statusText.isInitialized) {
-            setStatus("앱이 백그라운드로 이동했습니다. HID 연결은 유지합니다.")
+            setStatus("应用已移至后台。保持HID连接。")
             refreshControls()
         }
     }
 
     private fun requestNearbyDevicePermissions() {
         if (hasNearbyDevicePermissions()) {
-            setStatus("필요한 Bluetooth 권한이 이미 허용돼 있습니다.")
+            setStatus("已允许所需的Bluetooth权限。")
             refreshBondedHosts(showStatus = false)
             startInputSession()
             refreshControls()
@@ -1093,7 +1092,7 @@ class MainActivity : Activity() {
         if (hidDevice == null || !appRegistered) {
             pendingAutoReconnectAddress = null
             mainHandler.removeCallbacks(autoReconnectTimeoutRunnable)
-            setStatus("새 PC 연결을 위해 HID 세션을 먼저 준비합니다.")
+            setStatus("正在准备HID会话以便连接新PC。")
             startHidForegroundService("discoverable_prepare")
             startInputSession()
             refreshControls()
@@ -1103,7 +1102,7 @@ class MainActivity : Activity() {
         val adapter = bluetoothAdapter
         val visibleName = setAdvertisedBluetoothName()
         if (visibleName == null) {
-            setStatus("Bluetooth 이름을 PhonePad 형식으로 바꾸지 못했습니다. PC에는 '${adapter?.name ?: "Android"}' 이름으로 보일 수 있습니다.")
+            setStatus("无法将Bluetooth名称更改为PhonePad格式。PC上可能会显示为 '${adapter?.name ?: "Android"}'。")
         }
         val intent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).apply {
             putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, DISCOVERABLE_SECONDS)
@@ -1112,7 +1111,7 @@ class MainActivity : Activity() {
         externalBluetoothFlowActive = true
         pendingDiscoverableRequest = false
         startActivity(intent)
-        setStatus("PC의 Bluetooth 기기 추가 화면에서 ${visibleName ?: adapter?.name ?: "PhonePad"}를 검색하세요.")
+        setStatus("请在PC的Bluetooth添加设备界面搜索 ${visibleName ?: adapter?.name ?: "PhonePad"}。")
     }
 
     @SuppressLint("MissingPermission")
@@ -1136,7 +1135,7 @@ class MainActivity : Activity() {
         autoReconnectAttempted = true
         pendingAutoReconnectAddress = null
         mainHandler.removeCallbacks(autoReconnectTimeoutRunnable)
-        setStatus("새 PC 후보를 선택했습니다: ${newHost.safeLabel()}. 0.1.5 방식처럼 호스트 연결/전환을 눌러 연결하세요.")
+        setStatus("已选择新PC候选: ${newHost.safeLabel()}。请点击主机连接/切换进行连接。")
 
         if (!appRegistered || hidDevice == null) startInputSession()
         reconcileHidForegroundService("new_pc_flow_candidate_selected")
@@ -1152,7 +1151,7 @@ class MainActivity : Activity() {
 
         if (connectedHost() != null) {
             startHidForegroundService("auto_reconnect_already_connected")
-            setStatus("최근 PC와 이미 연결돼 있습니다.")
+            setStatus("已连接到最近的PC。")
             refreshControls()
             return
         }
@@ -1160,7 +1159,7 @@ class MainActivity : Activity() {
         refreshBondedHosts(showStatus = false)
         val candidate = autoReconnectCandidate()
         if (candidate == null) {
-            setStatus("HID 세션이 준비됐습니다. 기존 PC가 없으면 새 PC 연결을 눌러 페어링하세요.")
+            setStatus("HID会话已就绪。如果没有以前的PC，请点击连接新PC进行配对。")
             reconcileHidForegroundService("auto_reconnect_no_candidate")
             refreshControls()
             return
@@ -1229,21 +1228,21 @@ class MainActivity : Activity() {
         } else {
             0
         }
-        if (showStatus) setStatus("페어링된 PC 후보 ${bondedHosts.size}개를 불러왔습니다.")
+        if (showStatus) setStatus("已加载 ${bondedHosts.size} 个已配对的PC候选。")
         refreshControls()
     }
 
     private fun selectPreviousHost() {
         if (bondedHosts.isEmpty()) return
         selectedHostIndex = (selectedHostIndex - 1 + bondedHosts.size) % bondedHosts.size
-        setStatus("전환 대상: ${selectedHost().safeLabel()}")
+        setStatus("切换目标: ${selectedHost().safeLabel()}")
         refreshControls()
     }
 
     private fun selectNextHost() {
         if (bondedHosts.isEmpty()) return
         selectedHostIndex = (selectedHostIndex + 1) % bondedHosts.size
-        setStatus("전환 대상: ${selectedHost().safeLabel()}")
+        setStatus("切换目标: ${selectedHost().safeLabel()}")
         refreshControls()
     }
 
@@ -1254,13 +1253,13 @@ class MainActivity : Activity() {
             return
         }
         if (!appRegistered || hidDevice == null) {
-            setStatus("HID 세션을 자동 준비 중입니다. 잠시 후 다시 시도하세요.")
+            setStatus("正在自动准备HID会话。请稍后再试。")
             return
         }
         val host = selectedHost()
         if (host == null) {
             refreshBondedHosts(showStatus = false)
-            setStatus("페어링된 PC 후보가 없습니다. PC Bluetooth 설정에서 ${advertisedDeviceName()}를 먼저 페어링하세요.")
+            setStatus("没有已配对的PC候选。请先在PC的Bluetooth设置中配对 ${advertisedDeviceName()}。")
             return
         }
         connectHost(host, reason = "manual_switch")
@@ -1285,10 +1284,10 @@ class MainActivity : Activity() {
     @SuppressLint("MissingPermission")
     private fun connectionTimeoutMessage(reason: String, host: BluetoothDevice): String {
         val actionLabel = when (reason) {
-            "new_pairing" -> "새 PC 연결"
-            else -> "호스트 연결/전환"
+            "new_pairing" -> "连接新PC"
+            else -> "主机连接/切换"
         }
-        return "$actionLabel 응답이 없습니다: ${host.safeLabel()}. Windows에서만 삭제했다면 Android 페어링 삭제로 휴대폰 쪽 bond도 지운 뒤 새 PC 연결을 다시 시도하세요."
+        return "$actionLabel 无响应: ${host.safeLabel()}。如果仅在Windows上删除，请通过删除Android配对来清除手机侧的绑定，然后重试连接新PC。"
     }
 
     @SuppressLint("MissingPermission")
@@ -1307,7 +1306,7 @@ class MainActivity : Activity() {
             ?: run {
                 clearPendingHostSwitch(address)
                 reconcileHidForegroundService("host_switch_missing_target")
-                setStatus("전환 대상 PC를 찾지 못했습니다. 목록 새로고침 또는 새 PC 연결을 다시 시도하세요.")
+                setStatus("找不到切换目标的PC。请尝试刷新列表或重新连接新PC。")
                 refreshControls()
                 return
             }
@@ -1328,7 +1327,7 @@ class MainActivity : Activity() {
             connectionState = BluetoothProfile.STATE_CONNECTED
             clearPendingConnection(host.address)
             startHidForegroundService("connect_already_connected")
-            setStatus("이미 연결된 호스트입니다: ${host.safeLabel()}")
+            setStatus("已连接到主机: ${host.safeLabel()}")
             return true
         }
         if (current != null && current.address != host.address) {
@@ -1345,11 +1344,11 @@ class MainActivity : Activity() {
             val accepted = hid.disconnect(current)
             connectionState = BluetoothProfile.STATE_DISCONNECTING
             if (accepted) {
-                setStatus("현재 호스트 연결 해제 후 전환합니다: ${host.safeLabel()}")
+                setStatus("断开当前主机连接后进行切换: ${host.safeLabel()}")
             } else {
                 clearPendingHostSwitch(host.address)
                 connectionState = BluetoothProfile.STATE_CONNECTED
-                setStatus("현재 호스트 연결 해제 요청이 거절됐습니다. 다시 시도하세요.")
+                setStatus("当前主机断开连接请求被拒绝。请重试。")
             }
             refreshControls()
             return accepted
@@ -1373,9 +1372,9 @@ class MainActivity : Activity() {
                 mainHandler.postDelayed(connectionTimeoutRunnable, CONNECTION_TIMEOUT_MS)
             }
             val actionLabel = when (reason) {
-                "auto_reconnect" -> "최근 PC 자동 재연결 시도 중"
-                "new_pairing" -> "새 PC 연결 시도 중"
-                else -> "호스트 연결/전환 요청을 보냈습니다"
+                "auto_reconnect" -> "正在尝试自动重连最近PC"
+                "new_pairing" -> "正在尝试连接新PC"
+                else -> "已发送主机连接/切换请求"
             }
             setStatus("$actionLabel: ${host.safeLabel()}")
         } else {
@@ -1385,7 +1384,7 @@ class MainActivity : Activity() {
             val detail = hostDiagnosticSummary(host)
             Log.w(LOG_TAG, "connect request rejected reason=$reason $detail")
             reconcileHidForegroundService("connect_rejected_$reason")
-            setStatus("호스트 연결 요청이 거절됐습니다. 로그에서 Windows/HID 상태를 확인하세요.")
+            setStatus("主机连接请求被拒绝。请检查日志中的Windows/HID状态。")
         }
         refreshControls()
         return accepted
@@ -1396,7 +1395,7 @@ class MainActivity : Activity() {
         if (!hasNearbyDevicePermissions()) return
         val host = connectedHost() ?: activeHost ?: selectedHost()
         if (host == null) {
-            setStatus("연결 해제할 호스트가 없습니다.")
+            setStatus("没有可断开连接的主机。")
             return
         }
         stopContinuousScroll()
@@ -1410,7 +1409,7 @@ class MainActivity : Activity() {
         dragMode = false
         connectionState = BluetoothProfile.STATE_DISCONNECTED
         stopHidForegroundService("manual_disconnect")
-        setStatus(if (accepted) "호스트 연결 해제를 요청했습니다." else "호스트 연결 해제 요청이 거절됐습니다.")
+        setStatus(if (accepted) "已请求断开主机连接。" else "主机断开连接请求被拒绝。")
         refreshControls()
     }
 
@@ -1422,7 +1421,7 @@ class MainActivity : Activity() {
         }
         val host = selectedHost()
         if (host == null) {
-            setStatus("삭제할 PC 후보가 없습니다.")
+            setStatus("没有可删除的PC候选。")
             return
         }
         stopContinuousScroll()
@@ -1442,13 +1441,13 @@ class MainActivity : Activity() {
         if (accepted) {
             if (activeHost?.address == host.address) activeHost = null
             connectionState = BluetoothProfile.STATE_DISCONNECTED
-            setStatus("Android 페어링 삭제를 요청했습니다: ${host.safeLabel()}. Windows에서도 PhonePad를 삭제한 뒤 새 PC 연결로 다시 페어링하세요.")
+            setStatus("已请求删除Android配对: ${host.safeLabel()}。请在Windows中也删除PhonePad，然后通过连接新PC重新配对。")
             mainHandler.postDelayed({
                 refreshBondedHosts(showStatus = false)
                 refreshControls()
             }, BOND_REFRESH_DELAY_MS)
         } else {
-            setStatus("Android 페어링 삭제 요청이 거절됐습니다. Android Bluetooth 설정에서 ${host.safeLabel()}를 삭제한 뒤 새 PC 연결을 다시 시도하세요.")
+            setStatus("Android配对删除请求被拒绝。请在Android Bluetooth设置中删除 ${host.safeLabel()}，然后重试连接新PC。")
         }
         refreshBondedHosts(showStatus = false)
         refreshControls()
@@ -1475,7 +1474,7 @@ class MainActivity : Activity() {
                     lastTapUpTime = 0L
                     sendMouseReport(0, 0, LEFT_BUTTON, 0, 0)
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    setStatus("더블 탭 Drag 중입니다. 손을 떼면 해제됩니다.")
+                    setStatus("双击Drag中。松开手指即取消。")
                 }
                 view.parent?.requestDisallowInterceptTouchEvent(true)
             }
@@ -1571,9 +1570,9 @@ class MainActivity : Activity() {
     private fun readyHostForInput(showStatus: Boolean): BluetoothDevice? {
         val host = connectedHost()
         val message = when {
-            !hasNearbyDevicePermissions() -> "Bluetooth 권한이 필요합니다."
-            !appRegistered -> "HID 세션을 자동 준비 중입니다."
-            host == null -> "호스트 연결이 없습니다. 연결 패널에서 페어링된 PC를 선택해 연결하세요."
+            !hasNearbyDevicePermissions() -> "需要Bluetooth权限。"
+            !appRegistered -> "正在自动准备HID会话。"
+            host == null -> "没有主机连接。请在连接面板中选择已配对的PC进行连接。"
             else -> null
         }
         if (message != null && showStatus) {
@@ -1624,11 +1623,11 @@ class MainActivity : Activity() {
         adapterEnabled: Boolean,
     ): String {
         return when {
-            !hasPermissions -> "권한 필요"
-            !adapterEnabled -> "Bluetooth 꺼짐"
-            host != null -> "연결됨: ${host.safeLabel()}"
-            registered -> "연결 대기"
-            else -> "HID 준비 중"
+            !hasPermissions -> "需要权限"
+            !adapterEnabled -> "Bluetooth已关闭"
+            host != null -> "已连接: ${host.safeLabel()}"
+            registered -> "等待连接"
+            else -> "HID准备中"
         }
     }
 
@@ -1651,16 +1650,16 @@ class MainActivity : Activity() {
         val saved = savedHostOsPreset(host)
         val resolved = resolvedHostOsPreset(host)
         return if (saved == HostOsPreset.AUTO && resolved != HostOsPreset.AUTO) {
-            "호스트 OS: ${resolved.shortLabel} 자동"
+            "主机OS: ${resolved.shortLabel} 自动"
         } else {
-            "호스트 OS: ${saved.label}"
+            "主机OS: ${saved.label}"
         }
     }
 
     private fun cycleHostOsPreset() {
         val host = hostForInputSettings()
         if (host == null) {
-            setStatus("호스트 OS를 저장할 PC 후보가 없습니다. 먼저 호스트를 연결하거나 선택하세요.")
+            setStatus("没有可保存主机OS的PC候选。请先连接或选择主机。")
             showConnectionPanel()
             return
         }
@@ -1669,7 +1668,7 @@ class MainActivity : Activity() {
             .edit()
             .putString(hostOsPresetKey(host.address), next.storageValue)
             .apply()
-        setStatus("${host.safeLabel()} 한영 전환 설정: ${next.label}")
+        setStatus("${host.safeLabel()} 中英切换设置: ${next.label}")
         refreshControls()
     }
 
@@ -1678,7 +1677,7 @@ class MainActivity : Activity() {
         val preset = resolvedHostOsPreset(host)
         val stroke = HostInputPolicy.languageToggleStroke(preset)
         if (stroke == null) {
-            setStatus("호스트 OS를 먼저 선택하세요. Mac 또는 Windows 한영 전환 방식을 고를 수 있습니다.")
+            setStatus("请先选择主机OS。您可以选择Mac或Windows的中英切换方式。")
             showConnectionPanel()
             return
         }
@@ -1688,7 +1687,7 @@ class MainActivity : Activity() {
             trackpadSurface.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             setStatus(languageToggleSentStatus(preset))
         } else {
-            setStatus("한영 전환 키 전송에 실패했습니다. 호스트 연결을 확인하세요.")
+            setStatus("发送中英切换按键失败。请检查主机连接。")
         }
         refreshControls()
     }
@@ -1710,18 +1709,18 @@ class MainActivity : Activity() {
 
     private fun languageToggleSentStatus(preset: HostOsPreset): String {
         return if (preset == HostOsPreset.MAC) {
-            "Mac 한영 전환 키를 보냈습니다. 반응이 없으면 Mac Bluetooth에서 PhonePad를 삭제한 뒤 새 PC 연결로 다시 페어링하세요."
+            "已发送Mac中英切换键。如果没有反应，请在Mac Bluetooth中删除PhonePad，然后通过连接新PC重新配对。"
         } else {
-            "${preset.shortLabel} 한영 전환 키를 보냈습니다."
+            "已发送 ${preset.shortLabel} 中英切换键。"
         }
     }
 
     @SuppressLint("MissingPermission")
     private fun sendKeyboardStroke(stroke: KeyboardStroke, summary: String): Boolean {
-        if (!hasNearbyDevicePermissions()) return recordReport(false, "권한 없음")
+        if (!hasNearbyDevicePermissions()) return recordReport(false, "无权限")
         val device = connectedHost()
         val hid = hidDevice
-        if (hid == null || device == null || !appRegistered) return recordReport(false, "호스트 없음")
+        if (hid == null || device == null || !appRegistered) return recordReport(false, "无主机")
         val needsModifierLead = stroke.modifier != 0 && stroke.keyUsage != 0
         val ok = sendKeyboardReport(
             device,
@@ -1756,7 +1755,7 @@ class MainActivity : Activity() {
         summary: String,
     ): Boolean {
         if (!hasNearbyDevicePermissions() || !appRegistered || connectedHost()?.address != device.address) {
-            return recordReport(false, "호스트 없음")
+            return recordReport(false, "无主机")
         }
         val payload = byteArrayOf(
             modifier.coerceIn(0, 255).toByte(),
@@ -1779,13 +1778,13 @@ class MainActivity : Activity() {
         if (dragMode) {
             val ok = releaseAllMouseButtons("drag_off")
             dragMode = false
-            setStatus(if (ok) "Drag Mode를 껐습니다." else "버튼 해제 보고서를 보낼 호스트가 없습니다.")
+            setStatus(if (ok) "已关闭Drag Mode。" else "没有可发送按键释放报告的主机。")
         } else {
             doubleTapDragActive = false
             val ok = sendMouseReport(0, 0, LEFT_BUTTON, 0, 0)
             dragMode = ok
             if (ok) trackpadSurface.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            setStatus(if (ok) "Drag Mode를 켰습니다." else "Drag Mode 시작에 실패했습니다. 호스트 연결을 확인하세요.")
+            setStatus(if (ok) "已开启Drag Mode。" else "启动Drag Mode失败。请检查主机连接。")
         }
         refreshControls()
     }
@@ -1800,7 +1799,7 @@ class MainActivity : Activity() {
             .edit()
             .putBoolean(KEY_DOUBLE_TAP_DRAG_ENABLED, doubleTapDragEnabled)
             .apply()
-        setStatus(if (doubleTapDragEnabled) "더블 탭 Drag를 켰습니다." else "더블 탭 Drag를 껐습니다.")
+        setStatus(if (doubleTapDragEnabled) "已开启双击Drag。" else "已关闭双击Drag。")
         refreshControls()
     }
 
@@ -1822,7 +1821,7 @@ class MainActivity : Activity() {
             .edit()
             .putInt(KEY_SCROLL_SPEED_PRESET, scrollSpeedPreset)
             .apply()
-        setStatus("스크롤 버튼 속도: ${scrollSpeedLabel()}")
+        setStatus("滚动按钮速度: ${scrollSpeedLabel()}")
         refreshControls()
     }
 
@@ -1832,7 +1831,7 @@ class MainActivity : Activity() {
         if (ok) {
             trackpadSurface.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         } else {
-            setStatus("스크롤 보고서 전송에 실패했습니다. 호스트 연결을 확인하세요.")
+            setStatus("发送滚动报告失败。请检查主机连接。")
             refreshControls()
         }
     }
@@ -1845,7 +1844,7 @@ class MainActivity : Activity() {
         val ok = sendMouseReport(0, 0, currentButtons(), initialWheel, 0)
         if (!ok) {
             stopContinuousScroll()
-            setStatus("스크롤 보고서 전송에 실패했습니다. 호스트 연결을 확인하세요.")
+            setStatus("发送滚动报告失败。请检查主机连接。")
             refreshControls()
             return false
         }
@@ -1862,7 +1861,7 @@ class MainActivity : Activity() {
 
     private fun clickMouse(button: Int) {
         if (dragMode) {
-            setStatus("Drag Mode 중에는 클릭 대신 왼쪽 버튼을 유지합니다.")
+            setStatus("Drag Mode期间，保持左键按下而不是点击。")
             return
         }
         if (readyHostForInput(showStatus = true) == null) return
@@ -1871,9 +1870,9 @@ class MainActivity : Activity() {
             val up = releaseAllMouseButtons("click")
             if (down && up) {
                 trackpadSurface.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                setStatus("클릭 보고서를 보냈습니다.")
+                setStatus("已发送点击报告。")
             } else {
-                setStatus("클릭 보고서 전송에 실패했습니다. 호스트 연결을 확인하세요.")
+                setStatus("发送点击报告失败。请检查主机连接。")
             }
             refreshControls()
         }, CLICK_RELEASE_DELAY_MS)
@@ -1883,10 +1882,10 @@ class MainActivity : Activity() {
 
     @SuppressLint("MissingPermission")
     private fun sendMouseReport(dx: Int, dy: Int, buttons: Int, wheel: Int, horizontalWheel: Int): Boolean {
-        if (!hasNearbyDevicePermissions()) return recordReport(false, "권한 없음")
+        if (!hasNearbyDevicePermissions()) return recordReport(false, "无权限")
         val device = connectedHost()
         val hid = hidDevice
-        if (hid == null || device == null || !appRegistered) return recordReport(false, "호스트 없음")
+        if (hid == null || device == null || !appRegistered) return recordReport(false, "无主机")
         val payload = byteArrayOf(
             buttons.coerceIn(0, 7).toByte(),
             dx.coerceIn(-127, 127).toByte(),
@@ -1909,7 +1908,7 @@ class MainActivity : Activity() {
         if (!ok) Log.w(LOG_TAG, "release mouse buttons failed host=${device.address} reason=$reason")
         recordReport(ok, "release_all reason=$reason")
         if (!ok && reason != "activity_destroyed") {
-            setStatus("버튼 해제 보고서 전송에 실패했습니다: $reason")
+            setStatus("发送按键释放报告失败: $reason")
         }
         return ok
     }
@@ -1923,7 +1922,7 @@ class MainActivity : Activity() {
         if (!ok) Log.w(LOG_TAG, "release keyboard keys failed host=${device.address} reason=$reason")
         recordReport(ok, "release_keyboard reason=$reason")
         if (!ok && reason != "activity_destroyed") {
-            setStatus("키보드 해제 보고서 전송에 실패했습니다: $reason")
+            setStatus("发送键盘释放报告失败: $reason")
         }
         return ok
     }
@@ -1964,37 +1963,37 @@ class MainActivity : Activity() {
     private fun buildHostText(host: BluetoothDevice?): String {
         val selected = selectedHost()
         return buildString {
-            appendLine("활성 호스트: ${host.safeLabel()}")
-            appendLine("연결 상태: ${connectionState.toConnectionLabel()}")
-            appendLine("한영 전환: ${resolvedHostOsPreset(selected ?: host).label}")
-            appendLine("최근 PC: ${lastSuccessfulHostName() ?: "없음"}")
-            appendLine("전환 대상: ${selected.safeLabel()}")
-            append("PC 후보 목록: ${bondedHosts.size}개")
+            appendLine("活动主机: ${host.safeLabel()}")
+            appendLine("连接状态: ${connectionState.toConnectionLabel()}")
+            appendLine("中英切换: ${resolvedHostOsPreset(selected ?: host).label}")
+            appendLine("最近PC: ${lastSuccessfulHostName() ?: "无"}")
+            appendLine("切换目标: ${selected.safeLabel()}")
+            append("PC候选列表: ${bondedHosts.size}个")
         }
     }
 
     private fun buildReportText(): String {
         return buildString {
-            appendLine("전송 성공: $sentReportCount")
-            appendLine("전송 실패: $failedReportCount")
+            appendLine("传输成功: $sentReportCount")
+            appendLine("传输失败: $failedReportCount")
             val toggleLines = languageToggleLines()
-            appendLine("한영 누름(최근 ${LanguageToggleTally.RECENT_DAYS}일): ${if (toggleLines.isEmpty()) "없음" else ""}")
+            appendLine("中英按键(最近 ${LanguageToggleTally.RECENT_DAYS} 天): ${if (toggleLines.isEmpty()) "无" else ""}")
             toggleLines.forEach { appendLine("  $it") }
-            append("마지막: $lastReportSummary")
+            append("最后: $lastReportSummary")
         }
     }
 
     private fun setupGuideText(): String {
         return buildString {
-            appendLine("1. 권한 허용")
-            appendLine("2. 기존 PC는 자동 재연결 대기")
-            appendLine("3. 실패하면 전환 대상 선택 후 연결")
-            appendLine("4. 새 PC는 새 PC 연결 누르기")
-            appendLine("5. Windows만 삭제했다면 Android 페어링 삭제")
-            appendLine("6. PC Bluetooth에서 ${advertisedDeviceName()} 검색")
-            appendLine("7. 페어링 후 호스트 연결/전환 누르기")
-            appendLine("8. 한영이 반응 없으면 PC Bluetooth에서 PhonePad 삭제 후 다시 페어링")
-            append("9. 오른쪽 터치패드 사용 · 스크롤 버튼 길게 누르기")
+            appendLine("1. 允许权限")
+            appendLine("2. 等待现有PC自动重连")
+            appendLine("3. 如果失败，选择切换目标并连接")
+            appendLine("4. 新PC请点击连接新PC")
+            appendLine("5. 如果仅在Windows上删除，请删除Android配对")
+            appendLine("6. 在PC Bluetooth中搜索 ${advertisedDeviceName()}")
+            appendLine("7. 配对后点击主机连接/切换")
+            appendLine("8. 如果中英无反应，请在PC Bluetooth中删除PhonePad并重新配对")
+            append("9. 使用右侧触摸板 · 长按滚动按钮")
         }
     }
 
@@ -2007,9 +2006,9 @@ class MainActivity : Activity() {
 
     private fun scrollSpeedLabel(): String {
         return when (scrollSpeedPreset) {
-            SCROLL_SPEED_SLOW -> "느림"
-            SCROLL_SPEED_FAST -> "빠름"
-            else -> "기본"
+            SCROLL_SPEED_SLOW -> "慢"
+            SCROLL_SPEED_FAST -> "快"
+            else -> "默认"
         }
     }
 
@@ -2151,11 +2150,11 @@ class MainActivity : Activity() {
 
     @SuppressLint("MissingPermission")
     private fun BluetoothDevice?.safeLabel(): String {
-        if (this == null) return "없음"
+        if (this == null) return "无"
         return if (hasNearbyDevicePermissions()) {
             name?.takeIf { it.isNotBlank() } ?: address
         } else {
-            "권한 필요"
+            "需要权限"
         }
     }
 
@@ -2178,10 +2177,10 @@ class MainActivity : Activity() {
 
     private fun Int.toConnectionLabel(): String {
         return when (this) {
-            BluetoothProfile.STATE_CONNECTED -> "연결됨"
-            BluetoothProfile.STATE_CONNECTING -> "연결 중"
-            BluetoothProfile.STATE_DISCONNECTING -> "연결 해제 중"
-            else -> "연결 안 됨"
+            BluetoothProfile.STATE_CONNECTED -> "已连接"
+            BluetoothProfile.STATE_CONNECTING -> "连接中"
+            BluetoothProfile.STATE_DISCONNECTING -> "断开中"
+            else -> "未连接"
         }
     }
 
