@@ -97,7 +97,7 @@ class MainActivity : Activity() {
     private var connectionState = BluetoothProfile.STATE_DISCONNECTED
     private var sentReportCount = 0
     private var failedReportCount = 0
-    private var lastReportSummary = "暂无发送记录"
+    private var lastReportSummary = "尚未发送"
     private var previousBluetoothName: String? = null
     private var activeScrollButton: Button? = null
     private var activeScrollWheel = 0
@@ -170,7 +170,7 @@ class MainActivity : Activity() {
             activeHost = null
             connectionState = BluetoothProfile.STATE_DISCONNECTED
             pendingAutoReconnectAddress = null
-            setStatus("最近 PC 自动重连无响应。请选择 PC 候选重新连接，或点击连接新 PC。")
+            setStatus("最近使用的 PC 自动重新连接无响应。请选择 PC 候选设备重新连接，或点击“连接新 PC”。")
             reconcileHidForegroundService("auto_reconnect_timeout")
             refreshControls()
         }
@@ -207,7 +207,7 @@ class MainActivity : Activity() {
             if (profile != BluetoothProfile.HID_DEVICE) return
             hidDevice = proxy as BluetoothHidDevice
             refreshBondedHosts(showStatus = false)
-            setStatus("已打开 HID 配置文件。正在准备自动会话。")
+            setStatus("已打开 HID 配置文件，正在准备自动会话。")
             if (pendingRegister) {
                 pendingRegister = false
                 registerHidApp()
@@ -234,7 +234,7 @@ class MainActivity : Activity() {
             dragMode = false
             connectionState = BluetoothProfile.STATE_DISCONNECTED
             stopHidForegroundService("hid_profile_disconnected")
-            setStatus("HID 配置文件已断开。")
+            setStatus("HID 配置文件连接已断开。")
             refreshControls()
         }
     }
@@ -245,12 +245,12 @@ class MainActivity : Activity() {
             refreshBondedHosts(showStatus = false)
             if (registered) {
                 activeHost = pluggedDevice ?: connectedHost()
-                setStatus("HID 会话已就绪。正在检查最近 PC 的自动重连。")
+                setStatus("HID 会话已准备就绪，正在检查是否自动重新连接最近使用的 PC。")
                 if (pendingDiscoverableRequest) {
                     requestDiscoverable()
                 } else if (skipAutoReconnectOnce) {
                     skipAutoReconnectOnce = false
-                    setStatus("已从连接新 PC 的流程返回。正在检查 PC 候选。")
+                    setStatus("已从连接新 PC 流程返回，正在检查 PC 候选设备。")
                 } else {
                     attemptAutoReconnect()
                 }
@@ -282,7 +282,7 @@ class MainActivity : Activity() {
                     device?.rememberSuccessfulHost()
                     refreshBondedHosts(showStatus = false)
                     startHidForegroundService("host_connected")
-                    setStatus("已连接至主机：${device.safeLabel()}")
+                    setStatus("已连接到主机：${device.safeLabel()}")
                 }
                 BluetoothProfile.STATE_CONNECTING -> {
                     startHidForegroundService("host_connecting")
@@ -313,16 +313,16 @@ class MainActivity : Activity() {
                     if (wasAutoReconnect) {
                         pendingAutoReconnectAddress = null
                         mainHandler.removeCallbacks(autoReconnectTimeoutRunnable)
-                        setStatus("最近 PC 自动重连失败。请选择 PC 候选重新连接，或点击连接新 PC。")
+                        setStatus("自动重新连接最近使用的 PC 失败。请选择 PC 候选设备重新连接，或点击“连接新 PC”。")
                     }
                     if (wasPendingConnection) {
                         clearPendingConnection(device?.address)
-                        setStatus("主机连接失败：${device.safeLabel()}。请在 Windows 蓝牙中删除该设备，然后重新通过连接新 PC 进行配对。")
+                        setStatus("连接主机失败：${device.safeLabel()}。 请先在 Windows 蓝牙设置中删除该设备，然后通过“连接新 PC”重新配对。")
                     }
                     if (activeHost?.address == device?.address) activeHost = null
                     dragMode = false
                     if (hasPendingHostSwitch) {
-                        setStatus("上一个主机连接已断开。正在准备连接下一个主机。")
+                        setStatus("上一个主机连接已断开，正在准备连接下一个主机。")
                         attemptPendingHostSwitch()
                     } else if (!wasAutoReconnect && !wasPendingConnection && !wasTimedOutConnection && !hasOtherPendingConnection) {
                         setStatus("主机连接已断开。")
@@ -350,7 +350,7 @@ class MainActivity : Activity() {
             dragMode = false
             connectionState = BluetoothProfile.STATE_DISCONNECTED
             stopHidForegroundService("virtual_cable_unplug")
-            setStatus("虚拟线缆连接已断开。")
+            setStatus("虚拟电缆连接已断开。")
             refreshControls()
         }
     }
@@ -435,7 +435,7 @@ class MainActivity : Activity() {
             startInputSession()
         } else {
             pendingRegister = false
-            setStatus("需要附近设备权限。没有权限将无法进行 HID 会话和主机连接。")
+            setStatus("需要“附近设备”权限。未授予权限时，无法启动 HID 会话或连接主机。")
         }
         refreshControls()
     }
@@ -544,7 +544,7 @@ class MainActivity : Activity() {
         disconnectButton = actionButton("断开连接", ::disconnectActiveHost)
         column.addView(buttonRow(connectButton, disconnectButton), matchWrap(bottom = 8))
 
-        guideToggleButton = actionButton("查看顺序指南") {
+        guideToggleButton = actionButton("查看操作指南") {
             guideExpanded = !guideExpanded
             refreshControls()
         }
@@ -552,7 +552,7 @@ class MainActivity : Activity() {
         guideBox = infoBox().apply { text = setupGuideText() }
         column.addView(guideBox, matchWrap(bottom = 8))
 
-        debugToggleButton = actionButton("查看发送计数器") {
+        debugToggleButton = actionButton("查看发送计数") {
             debugExpanded = !debugExpanded
             refreshControls()
         }
@@ -615,7 +615,7 @@ class MainActivity : Activity() {
         )
         touchpadColumn.addView(
             TextView(this).apply {
-                text = "单指移动 · 双指滚动 · 轻触单击"
+                text = "单指移动 · 双指滚动 · 轻触点击"
                 textSize = 13f
                 setTextColor(COLOR_MUTED)
             },
@@ -629,7 +629,7 @@ class MainActivity : Activity() {
             setOnTouchListener(::handleTrackpadTouch)
         }
         trackpadHintText = TextView(this).apply {
-            text = "正在准备自动 HID 会话"
+            text = "正在准备 HID 自动会话"
             textSize = 17f
             setTextColor(COLOR_TRACKPAD_LABEL)
             gravity = Gravity.CENTER
@@ -690,7 +690,7 @@ class MainActivity : Activity() {
         controlsColumn.addView(connectionStatusChip, fillRow())
 
         compactHostOsButton = controlButton("自动") {
-            setStatus("主机 OS 切换锁定：请长按 1 秒以上进行切换。")
+            setStatus("主机操作系统设置已锁定：长按至少 1 秒以更改。")
         }
         compactHostOsButton.setOnTouchListener { view, event ->
             when (event.actionMasked) {
@@ -746,7 +746,7 @@ class MainActivity : Activity() {
 
         controlsColumn.addView(
             controlRow(
-                controlButton("中英", ::sendLanguageToggle).also { languageToggleButton = it },
+                controlButton("中/英", ::sendLanguageToggle).also { languageToggleButton = it },
                 controlButton("连接", ::showConnectionPanel).also { connectionDrawerButton = it },
             ),
             fillRow(),
@@ -754,16 +754,16 @@ class MainActivity : Activity() {
 
         controlsColumn.addView(
             controlRow(
-                controlButton("左键单击") { clickMouse(LEFT_BUTTON) },
-                controlButton("右键单击") { clickMouse(RIGHT_BUTTON) },
+                controlButton("左键点击") { clickMouse(LEFT_BUTTON) },
+                controlButton("右键点击") { clickMouse(RIGHT_BUTTON) },
             ),
             fillRow(),
         )
 
         controlsColumn.addView(
             controlRow(
-                controlScrollButton("滚动 ↑", SCROLL_UP),
-                controlScrollButton("滚动 ↓", SCROLL_DOWN),
+                controlScrollButton("向上滚动 ↑", SCROLL_UP),
+                controlScrollButton("向下滚动 ↓", SCROLL_DOWN),
             ),
             fillRow(),
         )
@@ -795,7 +795,7 @@ class MainActivity : Activity() {
     private fun updateDeviceText() {
         deviceText.text = String.format(
             Locale.US,
-            "%s %s · Android %s(API %d) · targetSdk 36 · landscape",
+            "%s %s · Android %s(API %d) · 目标 SDK 36 · 横屏",
             Build.MANUFACTURER.replaceFirstChar { it.titlecase(Locale.US) },
             Build.MODEL,
             Build.VERSION.RELEASE,
@@ -807,9 +807,9 @@ class MainActivity : Activity() {
         val adapter = bluetoothAdapter
         when {
             adapter == null -> setStatus("找不到蓝牙适配器。")
-            !adapter.isEnabled -> setStatus("蓝牙已关闭。打开蓝牙将自动准备 HID 会话。")
-            hasNearbyDevicePermissions() -> setStatus("已就绪。应用将自动准备 HID 会话。")
-            else -> setStatus("授予附近设备权限后，将自动准备 HID 会话。")
+            !adapter.isEnabled -> setStatus("蓝牙已关闭。开启蓝牙后将自动准备 HID 会话。")
+            hasNearbyDevicePermissions() -> setStatus("已准备就绪，应用将自动准备 HID 会话。")
+            else -> setStatus("授予“附近设备”权限后，将自动准备 HID 会话。")
         }
     }
 
@@ -830,18 +830,18 @@ class MainActivity : Activity() {
             guideBox.visibility = if (guideExpanded) View.VISIBLE else View.GONE
             reportText.visibility = if (debugExpanded) View.VISIBLE else View.GONE
             advancedControls.visibility = if (advancedExpanded) View.VISIBLE else View.GONE
-            guideToggleButton.text = if (guideExpanded) "隐藏顺序指南" else "查看顺序指南"
-            debugToggleButton.text = if (debugExpanded) "隐藏发送计数器" else "查看发送计数器"
+            guideToggleButton.text = if (guideExpanded) "隐藏操作指南" else "查看操作指南"
+            debugToggleButton.text = if (debugExpanded) "隐藏发送计数" else "查看发送计数"
             advancedToggleButton.text = if (advancedExpanded) "隐藏高级连接工具" else "查看高级连接工具"
             trackpadSurface.isEnabled = true
             dragButton.isEnabled = appRegistered
-            dragButton.text = if (dragMode) "拖拽中" else "拖拽"
+            dragButton.text = if (dragMode) "正在拖拽" else "拖拽"
             dragButton.background = rounded(
                 if (dragMode) COLOR_DRAG_ACTIVE else COLOR_BUTTON,
                 dp(8),
                 if (dragMode) COLOR_DRAG_STROKE else COLOR_BUTTON_STROKE,
             )
-            doubleTapDragButton.text = if (doubleTapDragEnabled) "双击拖拽 开" else "双击拖拽 关"
+            doubleTapDragButton.text = if (doubleTapDragEnabled) "双击拖拽：开" else "双击拖拽：关"
             doubleTapDragButton.background = rounded(
                 if (doubleTapDragEnabled) COLOR_INPUT_ACTIVE else COLOR_BUTTON,
                 dp(8),
@@ -852,9 +852,9 @@ class MainActivity : Activity() {
             hostOsButton.text = hostOsControlText(settingsHost)
             compactHostOsButton.isEnabled = settingsHost != null
             compactHostOsButton.text = resolvedHostOs.shortLabel
-            languageToggleButton.text = if (resolvedHostOs == HostOsPreset.AUTO) "语言设置" else "中英"
+            languageToggleButton.text = if (resolvedHostOs == HostOsPreset.AUTO) "中/英设置" else "中/英"
             languageToggleButton.isEnabled = canUseBluetooth && appRegistered && host != null
-            connectionDrawerButton.text = if (!hasPermissions || !adapterEnabled || host == null) "连接!" else "连接"
+            connectionDrawerButton.text = if (!hasPermissions || !adapterEnabled || host == null) "连接！" else "连接"
             connectionDrawerButton.background = rounded(
                 if (!hasPermissions || !adapterEnabled || host == null) COLOR_INPUT_ACTIVE else COLOR_BUTTON,
                 dp(8),
@@ -869,10 +869,10 @@ class MainActivity : Activity() {
             hostText.text = buildHostText(host)
             reportText.text = buildReportText()
             trackpadHintText.text = when {
-                !appRegistered -> "自动准备 HID 会话中"
-                host == null -> "等待主机连接"
-                dragMode -> "拖拽中 · 滑动手指可按住左键移动"
-                else -> "触控板已激活 · 单指移动 / 双指滚动 / 轻触单击"
+                !appRegistered -> "正在自动准备 HID 会话"
+                host == null -> "等待连接主机"
+                dragMode -> "正在拖拽 · 滑动手指即可在按住左键的同时移动"
+                else -> "触控板已启用 · 单指移动 / 双指滚动 / 轻触点击"
             }
             trackpadHintText.setTextColor(if (host == null) COLOR_TRACKPAD_LABEL else COLOR_TRACKPAD_READY)
         }
@@ -886,7 +886,7 @@ class MainActivity : Activity() {
         }
         if (bluetoothAdapter?.isEnabled != true) {
             pendingRegister = false
-            setStatus("蓝牙已关闭。打开蓝牙将自动准备 HID 会话。")
+            setStatus("蓝牙已关闭。开启蓝牙后将自动准备 HID 会话。")
             return
         }
         if (hidDevice == null) {
@@ -903,7 +903,7 @@ class MainActivity : Activity() {
             requestDiscoverable()
         } else if (skipAutoReconnectOnce) {
             skipAutoReconnectOnce = false
-            setStatus("已从连接新 PC 的流程返回。正在检查 PC 候选。")
+            setStatus("已从连接新 PC 流程返回，正在检查 PC 候选设备。")
         } else {
             attemptAutoReconnect()
         }
@@ -916,7 +916,7 @@ class MainActivity : Activity() {
         val opened = bluetoothAdapter?.getProfileProxy(this, serviceListener, BluetoothProfile.HID_DEVICE) == true
         setStatus(
             if (opened) "正在打开 Android HID 配置文件。"
-            else "此设备无法使用 Android HID Device。",
+            else "此设备不支持 Android HID 设备功能。",
         )
         refreshControls()
     }
@@ -943,8 +943,8 @@ class MainActivity : Activity() {
         )
         val accepted = device.registerApp(sdp, null, null, mainExecutor, hidCallback)
         setStatus(
-            if (accepted) "已发送 HID 会话注册请求。正在等待结果。"
-            else "HID 会话注册请求被拒绝。可能因设备或制造商政策屏蔽了 HID Device。",
+            if (accepted) "已发送 HID 会话注册请求，正在等待结果。"
+            else "HID 会话注册请求被拒绝。设备或制造商策略可能禁用了 HID 设备功能。",
         )
         refreshControls()
     }
@@ -972,7 +972,7 @@ class MainActivity : Activity() {
             stopHidForegroundService("input_session_closed")
         }
         if (!closeProfile && ::statusText.isInitialized) {
-            setStatus("应用已移至后台，已清理 HID 会话。")
+            setStatus("应用已转入后台，并清理了 HID 会话。")
             refreshControls()
         }
     }
@@ -1044,14 +1044,14 @@ class MainActivity : Activity() {
         dragMode = false
         doubleTapDragActive = false
         if (::statusText.isInitialized) {
-            setStatus("应用已移至后台。保持 HID 连接。")
+            setStatus("应用已转入后台，HID 连接将保持。")
             refreshControls()
         }
     }
 
     private fun requestNearbyDevicePermissions() {
         if (hasNearbyDevicePermissions()) {
-            setStatus("已授予所需的蓝牙权限。")
+            setStatus("所需的蓝牙权限已授予。")
             refreshBondedHosts(showStatus = false)
             startInputSession()
             refreshControls()
@@ -1093,7 +1093,7 @@ class MainActivity : Activity() {
         if (hidDevice == null || !appRegistered) {
             pendingAutoReconnectAddress = null
             mainHandler.removeCallbacks(autoReconnectTimeoutRunnable)
-            setStatus("正在先准备 HID 会话以连接新 PC。")
+            setStatus("正在为连接新 PC 预先准备 HID 会话。")
             startHidForegroundService("discoverable_prepare")
             startInputSession()
             refreshControls()
@@ -1103,7 +1103,7 @@ class MainActivity : Activity() {
         val adapter = bluetoothAdapter
         val visibleName = setAdvertisedBluetoothName()
         if (visibleName == null) {
-            setStatus("无法将蓝牙名称更改为 PhonePad 格式。PC 上可能会显示为 '${adapter?.name ?: "Android"}'。")
+            setStatus("无法将蓝牙名称更改为 PhonePad 格式。PC 上可能会显示为“${adapter?.name ?: "Android"}”名称。")
         }
         val intent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).apply {
             putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, DISCOVERABLE_SECONDS)
@@ -1112,7 +1112,7 @@ class MainActivity : Activity() {
         externalBluetoothFlowActive = true
         pendingDiscoverableRequest = false
         startActivity(intent)
-        setStatus("请在 PC 的蓝牙添加设备界面搜索 ${visibleName ?: adapter?.name ?: "PhonePad"}。")
+        setStatus("请在 PC 的“添加蓝牙设备”页面中搜索 ${visibleName ?: adapter?.name ?: "PhonePad"}。")
     }
 
     @SuppressLint("MissingPermission")
@@ -1136,7 +1136,7 @@ class MainActivity : Activity() {
         autoReconnectAttempted = true
         pendingAutoReconnectAddress = null
         mainHandler.removeCallbacks(autoReconnectTimeoutRunnable)
-        setStatus("已选择新 PC 候选：${newHost.safeLabel()}。请点击连接/切换主机进行连接。")
+        setStatus("已选择新的 PC 候选设备：${newHost.safeLabel()}。 请像 0.1.5 版本一样，点击“连接/切换主机”进行连接。")
 
         if (!appRegistered || hidDevice == null) startInputSession()
         reconcileHidForegroundService("new_pc_flow_candidate_selected")
@@ -1152,7 +1152,7 @@ class MainActivity : Activity() {
 
         if (connectedHost() != null) {
             startHidForegroundService("auto_reconnect_already_connected")
-            setStatus("已与最近的 PC 连接。")
+            setStatus("已连接到最近使用的 PC。")
             refreshControls()
             return
         }
@@ -1160,7 +1160,7 @@ class MainActivity : Activity() {
         refreshBondedHosts(showStatus = false)
         val candidate = autoReconnectCandidate()
         if (candidate == null) {
-            setStatus("HID 会话已就绪。如果没有现有 PC，请点击连接新 PC 进行配对。")
+            setStatus("HID 会话已准备就绪。如果没有已配对的 PC，请点击“连接新 PC”进行配对。")
             reconcileHidForegroundService("auto_reconnect_no_candidate")
             refreshControls()
             return
@@ -1229,7 +1229,7 @@ class MainActivity : Activity() {
         } else {
             0
         }
-        if (showStatus) setStatus("已加载 ${bondedHosts.size} 个已配对的 PC 候选。")
+        if (showStatus) setStatus("已加载已配对的 PC 候选设备：${bondedHosts.size} 台。")
         refreshControls()
     }
 
@@ -1254,13 +1254,13 @@ class MainActivity : Activity() {
             return
         }
         if (!appRegistered || hidDevice == null) {
-            setStatus("正在自动准备 HID 会话。请稍后再试。")
+            setStatus("正在自动准备 HID 会话，请稍后重试。")
             return
         }
         val host = selectedHost()
         if (host == null) {
             refreshBondedHosts(showStatus = false)
-            setStatus("没有已配对的 PC 候选。请先在 PC 蓝牙设置中配对 ${advertisedDeviceName()}。")
+            setStatus("没有已配对的 PC 候选设备。请先在 PC 的蓝牙设置中配对 ${advertisedDeviceName()}。")
             return
         }
         connectHost(host, reason = "manual_switch")
@@ -1288,7 +1288,7 @@ class MainActivity : Activity() {
             "new_pairing" -> "连接新 PC"
             else -> "连接/切换主机"
         }
-        return "${actionLabel}无响应：${host.safeLabel()}。如果仅在 Windows 中删除，请通过删除 Android 配对清除手机端的绑定，然后重新尝试连接新 PC。"
+        return "$actionLabel 无响应：${host.safeLabel()}。 如果只在 Windows 中删除了设备，请使用“删除 Android 配对”清除手机端的配对记录，然后重新尝试“连接新 PC”。"
     }
 
     @SuppressLint("MissingPermission")
@@ -1307,7 +1307,7 @@ class MainActivity : Activity() {
             ?: run {
                 clearPendingHostSwitch(address)
                 reconcileHidForegroundService("host_switch_missing_target")
-                setStatus("找不到要切换的 PC。请刷新列表或重新尝试连接新 PC。")
+                setStatus("找不到要切换的 PC。请刷新列表，或重新尝试连接新 PC。")
                 refreshControls()
                 return
             }
@@ -1328,7 +1328,7 @@ class MainActivity : Activity() {
             connectionState = BluetoothProfile.STATE_CONNECTED
             clearPendingConnection(host.address)
             startHidForegroundService("connect_already_connected")
-            setStatus("已连接的主机：${host.safeLabel()}")
+            setStatus("该主机已连接：${host.safeLabel()}")
             return true
         }
         if (current != null && current.address != host.address) {
@@ -1345,11 +1345,11 @@ class MainActivity : Activity() {
             val accepted = hid.disconnect(current)
             connectionState = BluetoothProfile.STATE_DISCONNECTING
             if (accepted) {
-                setStatus("断开当前主机连接后进行切换：${host.safeLabel()}")
+                setStatus("断开当前主机后切换至：${host.safeLabel()}")
             } else {
                 clearPendingHostSwitch(host.address)
                 connectionState = BluetoothProfile.STATE_CONNECTED
-                setStatus("断开当前主机连接的请求被拒绝。请重试。")
+                setStatus("断开当前主机的请求被拒绝，请重试。")
             }
             refreshControls()
             return accepted
@@ -1373,11 +1373,11 @@ class MainActivity : Activity() {
                 mainHandler.postDelayed(connectionTimeoutRunnable, CONNECTION_TIMEOUT_MS)
             }
             val actionLabel = when (reason) {
-                "auto_reconnect" -> "正在尝试自动重连最近的 PC"
+                "auto_reconnect" -> "正在尝试自动重新连接最近使用的 PC"
                 "new_pairing" -> "正在尝试连接新 PC"
                 else -> "已发送连接/切换主机请求"
             }
-            setStatus("$actionLabel：${host.safeLabel()}")
+            setStatus("$actionLabel: ${host.safeLabel()}")
         } else {
             pendingAutoReconnectAddress = null
             clearPendingConnection()
@@ -1385,7 +1385,7 @@ class MainActivity : Activity() {
             val detail = hostDiagnosticSummary(host)
             Log.w(LOG_TAG, "connect request rejected reason=$reason $detail")
             reconcileHidForegroundService("connect_rejected_$reason")
-            setStatus("主机连接请求被拒绝。请检查日志中的 Windows/HID 状态。")
+            setStatus("主机连接请求被拒绝。请在日志中检查 Windows/HID 状态。")
         }
         refreshControls()
         return accepted
@@ -1422,7 +1422,7 @@ class MainActivity : Activity() {
         }
         val host = selectedHost()
         if (host == null) {
-            setStatus("没有要删除的 PC 候选。")
+            setStatus("没有可删除的 PC 候选设备。")
             return
         }
         stopContinuousScroll()
@@ -1442,7 +1442,7 @@ class MainActivity : Activity() {
         if (accepted) {
             if (activeHost?.address == host.address) activeHost = null
             connectionState = BluetoothProfile.STATE_DISCONNECTED
-            setStatus("已请求删除 Android 配对：${host.safeLabel()}。请在 Windows 中也删除 PhonePad 后，重新通过连接新 PC 进行配对。")
+            setStatus("已请求删除 Android 配对：${host.safeLabel()}。 请同时在 Windows 中删除 PhonePad，然后通过“连接新 PC”重新配对。")
             mainHandler.postDelayed({
                 refreshBondedHosts(showStatus = false)
                 refreshControls()
@@ -1475,7 +1475,7 @@ class MainActivity : Activity() {
                     lastTapUpTime = 0L
                     sendMouseReport(0, 0, LEFT_BUTTON, 0, 0)
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    setStatus("双击拖拽中。松开手指即释放。")
+                    setStatus("正在进行双击拖拽。松开手指即可结束。")
                 }
                 view.parent?.requestDisallowInterceptTouchEvent(true)
             }
@@ -1573,7 +1573,7 @@ class MainActivity : Activity() {
         val message = when {
             !hasNearbyDevicePermissions() -> "需要蓝牙权限。"
             !appRegistered -> "正在自动准备 HID 会话。"
-            host == null -> "没有主机连接。请在连接面板中选择已配对的 PC 进行连接。"
+            host == null -> "尚未连接主机。请在连接面板中选择已配对的 PC 并连接。"
             else -> null
         }
         if (message != null && showStatus) {
@@ -1628,7 +1628,7 @@ class MainActivity : Activity() {
             !adapterEnabled -> "蓝牙已关闭"
             host != null -> "已连接：${host.safeLabel()}"
             registered -> "等待连接"
-            else -> "HID 准备中"
+            else -> "正在准备 HID"
         }
     }
 
@@ -1651,16 +1651,16 @@ class MainActivity : Activity() {
         val saved = savedHostOsPreset(host)
         val resolved = resolvedHostOsPreset(host)
         return if (saved == HostOsPreset.AUTO && resolved != HostOsPreset.AUTO) {
-            "主机 OS：${resolved.shortLabel} 自动"
+            "主机操作系统：${resolved.shortLabel}（自动）"
         } else {
-            "主机 OS：${saved.label}"
+            "主机操作系统：${saved.label}"
         }
     }
 
     private fun cycleHostOsPreset() {
         val host = hostForInputSettings()
         if (host == null) {
-            setStatus("没有可保存主机 OS 的 PC 候选。请先连接或选择主机。")
+            setStatus("没有可保存主机操作系统设置的 PC。请先连接或选择主机。")
             showConnectionPanel()
             return
         }
@@ -1669,7 +1669,7 @@ class MainActivity : Activity() {
             .edit()
             .putString(hostOsPresetKey(host.address), next.storageValue)
             .apply()
-        setStatus("${host.safeLabel()} 语言切换设置：${next.label}")
+        setStatus("${host.safeLabel()} 中/英切换设置：${next.label}")
         refreshControls()
     }
 
@@ -1678,7 +1678,7 @@ class MainActivity : Activity() {
         val preset = resolvedHostOsPreset(host)
         val stroke = HostInputPolicy.languageToggleStroke(preset)
         if (stroke == null) {
-            setStatus("请先选择主机 OS。您可以选择 Mac 或 Windows 的语言切换方式。")
+            setStatus("请先选择主机操作系统。可以选择 Mac 或 Windows 的中/英切换方式。")
             showConnectionPanel()
             return
         }
@@ -1688,7 +1688,7 @@ class MainActivity : Activity() {
             trackpadSurface.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             setStatus(languageToggleSentStatus(preset))
         } else {
-            setStatus("发送语言切换键失败。请检查主机连接。")
+            setStatus("发送中/英切换按键失败。请检查主机连接。")
         }
         refreshControls()
     }
@@ -1710,9 +1710,9 @@ class MainActivity : Activity() {
 
     private fun languageToggleSentStatus(preset: HostOsPreset): String {
         return if (preset == HostOsPreset.MAC) {
-            "已发送 Mac 语言切换键。如果没有反应，请在 Mac 蓝牙中删除 PhonePad，然后重新通过连接新 PC 进行配对。"
+            "已发送 Mac 中/英切换按键。如果没有响应，请在 Mac 蓝牙设置中删除 PhonePad，然后通过“连接新 PC”重新配对。"
         } else {
-            "已发送 ${preset.shortLabel} 语言切换键。"
+            "已发送 ${preset.shortLabel} 中/英切换按键。"
         }
     }
 
@@ -1862,7 +1862,7 @@ class MainActivity : Activity() {
 
     private fun clickMouse(button: Int) {
         if (dragMode) {
-            setStatus("在拖拽模式下，将保持左键按下而不是单击。")
+            setStatus("拖拽模式下不会执行点击，而是保持按住左键。")
             return
         }
         if (readyHostForInput(showStatus = true) == null) return
@@ -1871,9 +1871,9 @@ class MainActivity : Activity() {
             val up = releaseAllMouseButtons("click")
             if (down && up) {
                 trackpadSurface.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                setStatus("已发送单击报告。")
+                setStatus("已发送点击报告。")
             } else {
-                setStatus("发送单击报告失败。请检查主机连接。")
+                setStatus("发送点击报告失败。请检查主机连接。")
             }
             refreshControls()
         }, CLICK_RELEASE_DELAY_MS)
@@ -1909,7 +1909,7 @@ class MainActivity : Activity() {
         if (!ok) Log.w(LOG_TAG, "release mouse buttons failed host=${device.address} reason=$reason")
         recordReport(ok, "release_all reason=$reason")
         if (!ok && reason != "activity_destroyed") {
-            setStatus("发送按键释放报告失败：$reason")
+            setStatus("发送按键释放报告失败： $reason")
         }
         return ok
     }
@@ -1923,7 +1923,7 @@ class MainActivity : Activity() {
         if (!ok) Log.w(LOG_TAG, "release keyboard keys failed host=${device.address} reason=$reason")
         recordReport(ok, "release_keyboard reason=$reason")
         if (!ok && reason != "activity_destroyed") {
-            setStatus("发送键盘释放报告失败：$reason")
+            setStatus("发送键盘释放报告失败： $reason")
         }
         return ok
     }
@@ -1964,12 +1964,12 @@ class MainActivity : Activity() {
     private fun buildHostText(host: BluetoothDevice?): String {
         val selected = selectedHost()
         return buildString {
-            appendLine("活动主机：${host.safeLabel()}")
+            appendLine("当前主机：${host.safeLabel()}")
             appendLine("连接状态：${connectionState.toConnectionLabel()}")
-            appendLine("语言切换：${resolvedHostOsPreset(selected ?: host).label}")
-            appendLine("最近 PC：${lastSuccessfulHostName() ?: "无"}")
+            appendLine("中/英切换：${resolvedHostOsPreset(selected ?: host).label}")
+            appendLine("最近使用的 PC：${lastSuccessfulHostName() ?: "无"}")
             appendLine("切换目标：${selected.safeLabel()}")
-            append("PC 候选列表：${bondedHosts.size} 个")
+            append("PC 候选列表：${bondedHosts.size} 台")
         }
     }
 
@@ -1978,22 +1978,22 @@ class MainActivity : Activity() {
             appendLine("发送成功：$sentReportCount")
             appendLine("发送失败：$failedReportCount")
             val toggleLines = languageToggleLines()
-            appendLine("语言切换次数(最近 ${LanguageToggleTally.RECENT_DAYS} 天): ${if (toggleLines.isEmpty()) "无" else ""}")
+            appendLine("中/英切换按键次数（最近 ${LanguageToggleTally.RECENT_DAYS} 天）：${if (toggleLines.isEmpty()) "无" else ""}")
             toggleLines.forEach { appendLine("  $it") }
-            append("最后：$lastReportSummary")
+            append("最近一次：$lastReportSummary")
         }
     }
 
     private fun setupGuideText(): String {
         return buildString {
             appendLine("1. 授予权限")
-            appendLine("2. 现有 PC 等待自动重连")
-            appendLine("3. 如果失败，请选择切换目标后连接")
-            appendLine("4. 新 PC 请点击连接新 PC")
-            appendLine("5. 如果仅在 Windows 中删除，请删除 Android 配对")
-            appendLine("6. 在 PC 蓝牙中搜索 ${advertisedDeviceName()}")
-            appendLine("7. 配对后点击连接/切换主机")
-            appendLine("8. 如果语言切换无响应，请在 PC 蓝牙中删除 PhonePad 后重新配对")
+            appendLine("2. 等待自动重新连接之前配对的 PC")
+            appendLine("3. 如果失败，选择切换目标后连接")
+            appendLine("4. 要连接新 PC，请点击“连接新 PC”")
+            appendLine("5. 如果只在 Windows 中删除，请同时删除 Android 配对")
+            appendLine("6. 在 PC 蓝牙设置中搜索 ${advertisedDeviceName()}")
+            appendLine("7. 配对后点击“连接/切换主机”")
+            appendLine("8. 如果中/英切换无响应，请在 PC 蓝牙设置中删除 PhonePad 并重新配对")
             append("9. 使用右侧触控板 · 长按滚动按钮")
         }
     }
@@ -2180,7 +2180,7 @@ class MainActivity : Activity() {
         return when (this) {
             BluetoothProfile.STATE_CONNECTED -> "已连接"
             BluetoothProfile.STATE_CONNECTING -> "连接中"
-            BluetoothProfile.STATE_DISCONNECTING -> "断开中"
+            BluetoothProfile.STATE_DISCONNECTING -> "正在断开连接"
             else -> "未连接"
         }
     }
