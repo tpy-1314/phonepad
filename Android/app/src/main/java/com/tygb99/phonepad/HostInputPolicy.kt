@@ -1,11 +1,11 @@
 package com.tygb99.phonepad
 
 enum class HostOsPreset(val storageValue: String, val label: String, val shortLabel: String) {
-    AUTO("auto", "자동 추정", "자동"),
+    AUTO("auto", "自动检测", "自动"),
     MAC("mac", "Mac: Control + Space", "Mac"),
-    MAC_RIGHT_OPTION("mac_right_option", "Mac: 오른쪽 Option 단독 (Araso)", "Mac Opt"),
-    WINDOWS_LANG1("windows_lang1", "Windows: 한/영 키", "Win 한/영"),
-    WINDOWS_RIGHT_ALT("windows_right_alt", "Windows: 오른쪽 Alt", "Win Alt");
+    MAC_RIGHT_OPTION("mac_right_option", "Mac: 右 Option 键 (Araso)", "Mac Opt"),
+    WINDOWS_LANG1("windows_lang1", "Windows: 中/英 键", "Win 中/英"),
+    WINDOWS_RIGHT_ALT("windows_right_alt", "Windows: 右 Alt", "Win Alt");
 
     fun nextManualPreset(): HostOsPreset {
         return when (this) {
